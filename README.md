@@ -1,170 +1,27 @@
-# Ubuntu / GNOME Shell Extension
+# Sleep Control: GNOME Shell extension 🌙
 
-A simple guide to create and test a GNOME Shell extension on Ubuntu.
+A top-bar menu for Ubuntu / GNOME Shell that changes when the screen blanks and when the computer suspends, in one click, without opening Settings.
 
-## 1. Install requirements
+## Features
 
-```bash
-sudo apt install gnome-shell gnome-shell-extension-manager gjs
-```
+- **Screen blank:** Never, 10 seconds, 10, 15 or 30 minutes (`org.gnome.desktop.session idle-delay`)
+- **Automatic suspend on AC power:** Never, 10 or 30 minutes, or 1 hour (`org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout`)
+- A check mark shows the current value each time the menu opens
 
-Check your GNOME version:
+## Tech stack
 
-```bash
-gnome-shell --version
-```
+JavaScript (ES modules) · GJS · GNOME Shell 46 APIs (PanelMenu, PopupMenu, Gio.Settings)
 
-## 2. Create the extension
-
-Create the extension folder:
+## Install
 
 ```bash
-mkdir -p ~/.local/share/gnome-shell/extensions/my-extension@example.com
-cd ~/.local/share/gnome-shell/extensions/my-extension@example.com
+git clone https://github.com/Sedki7/sleep-control-ubuntu-extension \
+  ~/.local/share/gnome-shell/extensions/sleep-control@sedki
+gnome-extensions enable sleep-control@sedki
 ```
 
-Create two files:
+Log out and back in (on Wayland) so GNOME Shell loads the extension.
 
-```text
-metadata.json
-extension.js
-```
+## Writing your own extension
 
-## 3. Create `metadata.json`
-
-```json
-{
-    "uuid": "my-extension@example.com",
-    "name": "My Extension",
-    "description": "My first GNOME Shell extension",
-    "version": 1,
-    "shell-version": ["46"]
-}
-```
-
-Change `46` to your GNOME Shell version if necessary.
-
-## 4. Create `extension.js`
-
-Basic extension:
-
-```js
-import St from 'gi://St';
-import GObject from 'gi://GObject';
-
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
-
-const Indicator = GObject.registerClass(
-class Indicator extends PanelMenu.Button {
-    _init() {
-        super._init(0.0, 'My Extension');
-
-        const label = new St.Label({
-            text: 'HELLO',
-            y_align: 2,
-        });
-
-        this.add_child(label);
-    }
-});
-
-export default class MyExtension {
-    enable() {
-        this._indicator = new Indicator();
-
-        Main.panel.addToStatusArea(
-            'my-extension',
-            this._indicator,
-            0,
-            'right'
-        );
-    }
-
-    disable() {
-        this._indicator?.destroy();
-        this._indicator = null;
-    }
-}
-```
-
-## 5. Enable the extension
-
-```bash
-gnome-extensions enable my-extension@example.com
-```
-
-Check its status:
-
-```bash
-gnome-extensions info my-extension@example.com
-```
-
-You should see:
-
-```text
-State: ACTIVE
-```
-
-## 6. Reload after changes
-
-On X11:
-
-```text
-Alt + F2
-```
-
-Then type:
-
-```text
-r
-```
-
-Press Enter.
-
-You can also disable and enable the extension:
-
-```bash
-gnome-extensions disable my-extension@example.com
-gnome-extensions enable my-extension@example.com
-```
-
-## 7. Useful imports
-
-GNOME libraries:
-
-```js
-import Gio from 'gi://Gio';
-import St from 'gi://St';
-import GObject from 'gi://GObject';
-```
-
-GNOME Shell UI:
-
-```js
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
-```
-
-## 8. Useful documentation
-
-* GJS: https://gjs.guide/
-* GNOME Shell Extensions: https://gjs.guide/extensions/
-* GNOME API: https://gjs-docs.gnome.org/
-* GNOME Shell source: https://gitlab.gnome.org/GNOME/gnome-shell
-
-## 9. Debugging
-
-Check extension errors:
-
-```bash
-journalctl -b --no-pager | grep -i "my-extension"
-```
-
-GNOME Looking Glass:
-
-```text
-Alt + F2 → lg
-```
+I wrote down the steps I followed to build this one in [GUIDE.md](GUIDE.md).
