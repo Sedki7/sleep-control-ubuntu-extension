@@ -90,6 +90,8 @@ export default class MyExtension {
 
 ## 5. Enable the extension
 
+Log out and back in first, so GNOME Shell finds the new extension. Then:
+
 ```bash
 gnome-extensions enable my-extension@example.com
 ```
@@ -122,12 +124,14 @@ r
 
 Press Enter.
 
-You can also disable and enable the extension:
+On Wayland, log out and back in, or test in a nested GNOME Shell window:
 
 ```bash
-gnome-extensions disable my-extension@example.com
-gnome-extensions enable my-extension@example.com
+dbus-run-session -- gnome-shell --nested --wayland
 ```
+
+Disabling and enabling the extension is not enough: GNOME Shell 45 and later
+keep the old `extension.js` in memory until the shell restarts.
 
 ## 7. Useful imports
 

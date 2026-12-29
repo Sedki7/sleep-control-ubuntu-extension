@@ -46,7 +46,8 @@ class Indicator extends PanelMenu.Button {
 
         const screenOptions = [
             ['Never', 0],
-            ['10 Sec', 10],
+            ['10 seconds', 10],
+            ['5 minutes', 300],
             ['10 minutes', 600],
             ['15 minutes', 900],
             ['30 minutes', 1800],
@@ -105,11 +106,7 @@ class Indicator extends PanelMenu.Button {
             });
 
             item.connect('activate', () => {
-                this._powerSettings.set_uint(
-                    'sleep-inactive-ac-timeout',
-                    seconds
-                );
-
+                this._setSuspendTimeout(seconds);
                 this._updateSuspendSelection();
             });
 
@@ -150,11 +147,46 @@ class Indicator extends PanelMenu.Button {
     // Suspend selection
     // =========================
 
-    _updateSuspendSelection() {
-        const currentSeconds =
-            this._powerSettings.get_uint(
-                'sleep-inactive-ac-timeout'
+    // GNOME Settings switches automatic suspend off with
+    // 'sleep-inactive-ac-type' = 'nothing' and keeps the timeout,
+    // so both keys have to be read and written.
+
+    _getSuspendTimeout() {
+        const type =
+            this._powerSettings.get_string('sleep-inactive-ac-type');
+
+        if (type === 'nothing')
+            return 0;
+
+        // This key is a signed integer, unlike 'idle-delay'
+        return this._powerSettings.get_int('sleep-inactive-ac-timeout');
+    }
+
+    _setSuspendTimeout(seconds) {
+        if (seconds === 0) {
+            this._powerSettings.set_string(
+                'sleep-inactive-ac-type',
+                'nothing'
             );
+            return;
+        }
+
+        this._powerSettings.set_int(
+            'sleep-inactive-ac-timeout',
+            seconds
+        );
+
+        // Turn suspend back on, but keep a custom action like 'hibernate'
+        if (this._powerSettings.get_string('sleep-inactive-ac-type') === 'nothing') {
+            this._powerSettings.set_string(
+                'sleep-inactive-ac-type',
+                'suspend'
+            );
+        }
+    }
+
+    _updateSuspendSelection() {
+        const currentSeconds = this._getSuspendTimeout();
 
         for (const { item, seconds } of this._suspendItems) {
             item.setOrnament(
